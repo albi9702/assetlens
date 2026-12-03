@@ -327,6 +327,7 @@ src/assetlens/
 - [Providers](docs/providers.md)
 - [Neon / PostgreSQL setup](docs/neon.md)
 - [Static demo on GitHub Pages](docs/hosting.md)
+- [GitHub project and wiki](docs/github.md)
 - [Development](docs/development.md)
 
 ## Data source and responsible use
