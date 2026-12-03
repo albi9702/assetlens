@@ -22,8 +22,9 @@ synthetic, while the fund NAVs are real market data. It is built from
 - Source: <https://github.com/albi9702/assetlens>
 - Board: <https://github.com/albi9702/assetlens/projects>
 
-The demo is published after the static-site branch is merged and Pages is
-enabled in the repository settings.
+The demo is live. The workflow rebuilds it every day at 06:17 UTC, after the
+04:17 UTC market sync. The reference date is the latest stored NAV, not the
+calendar date.
 
 ## Wiki pages
 

@@ -51,5 +51,5 @@ Commit: `618a0d6`.
 
 Commits: `69b5d94`, `b999ac4`, `717122a`, `c00ae67`.
 
-The demo is not deployed yet: the branch still has to be merged and Pages has
-to be enabled in the repository settings.
+The demo is live at <https://albi9702.github.io/assetlens/> and is rebuilt
+every day at 06:17 UTC after the market sync.
