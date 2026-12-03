@@ -176,7 +176,7 @@ ISSUES = (
             "repository."
         ),
         labels=("area: documentation",),
-        status="In Progress",
+        status="Done",
     ),
 )
 
