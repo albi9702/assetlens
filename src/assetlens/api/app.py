@@ -6,12 +6,12 @@ CLI, which avoids exposing a write endpoint without authentication.
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated
 
 import polars as pl
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
@@ -44,6 +44,7 @@ from assetlens.db.repository import Repository
 from assetlens.errors import InstrumentNotFoundError, PolicySnapshotNotFoundError
 from assetlens.services.analytics import compute_rate_summary, compute_summary
 from assetlens.services.fund_performance import FundPrices, compare_fund_performance
+from assetlens.services.market import MarketRange, range_filter
 from assetlens.services.policy import Holding, Premium, compute_premium_tranches
 from assetlens.services.policy_history import (
     normalize_name,
@@ -341,29 +342,6 @@ def get_fund_performance(
     return FundPerformanceReportOut.model_validate(asdict(report))
 
 
-MarketRange = Literal["1y", "6m", "3m", "ytd", "premiums", "all"]
-
-
-def _range_filter(
-    period: MarketRange,
-    reference: date,
-    premium_dates: Sequence[date],
-) -> tuple[date | None, set[tuple[int, int]] | None]:
-    """Return the start date or the premium months selected by ``period``."""
-
-    if period == "1y":
-        return reference - timedelta(days=365), None
-    if period == "6m":
-        return reference - timedelta(days=183), None
-    if period == "3m":
-        return reference - timedelta(days=91), None
-    if period == "ytd":
-        return date(reference.year, 1, 1), None
-    if period == "premiums":
-        return None, {(day.year, day.month) for day in premium_dates}
-    return None, None
-
-
 @router.get(
     "/market/history",
     response_model=MarketHistoryOut,
@@ -406,7 +384,7 @@ def get_market_history(
         snapshot = repository.get_policy_snapshot()
         premium_dates = [date.fromisoformat(item["paid_on"]) for item in snapshot.premiums]
     start, months = (
-        _range_filter(period, reference, premium_dates) if reference is not None else (None, None)
+        range_filter(period, reference, premium_dates) if reference is not None else (None, None)
     )
 
     def selected(point: tuple[date, float]) -> bool:
