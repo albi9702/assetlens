@@ -158,6 +158,12 @@ main {
   background: var(--surface);
 }
 
+.notice.demo {
+  border-color: #bae6fd;
+  background: #f0f9ff;
+  color: #0c4a6e;
+}
+
 .notice.error {
   border-color: #f1c6c6;
   background: #fff5f5;

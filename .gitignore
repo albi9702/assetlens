@@ -38,6 +38,7 @@ data/*
 
 # Exports
 exports/
+site/
 
 # Editors
 .idea/

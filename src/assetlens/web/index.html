@@ -8,9 +8,10 @@
       name="description"
       content="Andamento della polizza: premi, valore lordo, netto e TIR."
     />
-    <link rel="stylesheet" href="./styles.css?v=20261126" />
+    <link rel="stylesheet" href="./styles.css?v=20261203" />
+    <script defer src="./config.js?v=20261203"></script>
     <script defer src="./vendor/chart.umd.min.js"></script>
-    <script defer src="./dashboard.js?v=20261126"></script>
+    <script defer src="./dashboard.js?v=20261203"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Vai ai grafici</a>
@@ -56,6 +57,7 @@
 
     <main id="main">
       <section id="notice" class="notice" hidden></section>
+      <section id="demo-banner" class="notice demo" hidden></section>
 
       <section id="kpis" class="kpis" aria-label="Indicatori principali"></section>
 
@@ -276,7 +278,7 @@
     </main>
 
     <footer class="page-footer">
-      <p>
+      <p id="footer-source">
         Fonte: database assetlens · tabella <code>policy_snapshots</code>.
         Importi in euro.
       </p>

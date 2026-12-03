@@ -1,0 +1,71 @@
+name: Site - static demo
+
+# Build a public demo with synthetic policy data and real market NAVs. The
+# generated site is an artifact: no JSON or database file is committed.
+on:
+  push:
+    branches: [public]
+    paths:
+      - ".github/workflows/pages.yml"
+      - "config/policy.yaml"
+      - "scripts/export_site.py"
+      - "src/assetlens/**"
+  schedule:
+    - cron: "17 6 * * *" # after the 04:17 UTC daily market sync
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: assetlens-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASSETLENS_DATABASE_URL: ${{ secrets.ASSETLENS_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.14"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Check database secret
+        run: |
+          test -n "$ASSETLENS_DATABASE_URL" || {
+            echo "::error::ASSETLENS_DATABASE_URL secret is missing"
+            exit 1
+          }
+
+      - name: Build static demo
+        run: uv run python scripts/export_site.py --output site
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

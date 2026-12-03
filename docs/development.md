@@ -45,6 +45,8 @@ SQLite remains the default. To develop against PostgreSQL or Neon, follow
 | All gates | `make check` |
 | API with reload | `uv run assetlens api --reload` |
 | Dashboard | <http://127.0.0.1:8000/dashboard/> |
+| Static demo build | `uv run python scripts/export_site.py --output site` |
+| Static demo preview | `python -m http.server -d site 8000` |
 | SQLite shell | `sqlite3 data/assetlens.db` |
 
 The same commands are available through `make` (`make install`, `make test`,
@@ -62,6 +64,11 @@ cache or artifact. Their `push` trigger is limited to the workflow file itself
 and exists only to register them in the Actions tab on first push; normal
 commits do not start a sync. See the "Scheduled ingestion" section of
 `README.md` and [Neon setup](neon.md).
+
+`.github/workflows/pages.yml` rebuilds the public static demo every day at 06:17
+UTC from the synthetic policy and the market series, then deploys it to GitHub
+Pages. It reads the same `ASSETLENS_DATABASE_URL` secret and never writes to the
+database. See [Static demo hosting](hosting.md).
 
 ## Project conventions
 

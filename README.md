@@ -290,6 +290,23 @@ same TIR weights, so the series equals the invested capital on the first premium
 date and matches the stored snapshot exactly on its valuation date. Values after
 that date are a projection of the same composition.
 
+### Public static demo
+
+The dashboard can also be published as a static demo on GitHub Pages. It uses
+the synthetic `config/policy.yaml` and the real market NAVs from Neon, so it
+never exposes a real premium schedule or real holdings. The API is not deployed:
+the build writes JSON files and the browser reads them directly.
+
+```bash
+uv run python scripts/export_site.py --output site
+python -m http.server -d site 8000
+# open http://127.0.0.1:8000/
+```
+
+The `Site - static demo` workflow rebuilds and publishes the demo every day.
+See [Static demo on GitHub Pages](docs/hosting.md) for the one-time Pages setup
+and the required `ASSETLENS_DATABASE_URL` secret.
+
 ## Project layout
 
 ```
@@ -309,6 +326,7 @@ src/assetlens/
 - [Data model](docs/data-model.md)
 - [Providers](docs/providers.md)
 - [Neon / PostgreSQL setup](docs/neon.md)
+- [Static demo on GitHub Pages](docs/hosting.md)
 - [Development](docs/development.md)
 
 ## Data source and responsible use

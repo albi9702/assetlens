@@ -334,6 +334,7 @@ def test_dashboard_is_served(settings: Settings) -> None:
     with TestClient(app) as client:
         page = client.get("/dashboard/")
         script = client.get("/dashboard/dashboard.js")
+        config = client.get("/dashboard/config.js")
         redirect = client.get("/", follow_redirects=False)
 
     assert page.status_code == 200
@@ -341,8 +342,11 @@ def test_dashboard_is_served(settings: Settings) -> None:
     assert page.headers["cache-control"] == "no-cache"
     assert "Andamento della polizza" in page.text
     assert "fund-performance-chart" in page.text
+    assert "demo-banner" in page.text
     assert script.status_code == 200
     assert script.headers["cache-control"] == "no-cache"
+    assert config.status_code == 200
+    assert "ASSETLENS_STATIC = false" in config.text
     assert redirect.status_code in (302, 307)
     assert redirect.headers["location"] == "/dashboard/"
 
