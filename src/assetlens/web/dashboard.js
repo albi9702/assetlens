@@ -6,6 +6,9 @@
 
 "use strict";
 
+const STATIC_MODE = window.ASSETLENS_STATIC === true;
+const DATA_BASE = (window.ASSETLENS_DATA_BASE || "./data").replace(/\/+$/, "");
+
 const PALETTE = [
   "#0072B2",
   "#E69F00",
@@ -78,6 +81,7 @@ const state = {
   marketCache: new Map(),
   fundPerformance: null,
   fundPerformanceError: null,
+  referenceDate: window.ASSETLENS_REFERENCE_DATE || null,
 };
 
 const charts = Object.create(null);
@@ -94,6 +98,7 @@ async function init() {
   }
 
   configureChartDefaults();
+  renderDemoNotice();
   bindBasisToggle();
   bindViewToggle();
   document.getElementById("snapshot").addEventListener("change", onSnapshotChange);
@@ -155,8 +160,63 @@ const valueLabels = {
   },
 };
 
+function renderDemoNotice() {
+  if (!STATIC_MODE) {
+    return;
+  }
+
+  const banner = document.getElementById("demo-banner");
+  if (banner) {
+    banner.hidden = false;
+    banner.textContent =
+      "Demo statica: premi, importi e composizione della polizza sono sintetici; le quotazioni dei fondi sono reali.";
+  }
+
+  const footer = document.getElementById("footer-source");
+  if (footer) {
+    footer.textContent =
+      "Demo statica GitHub Pages · dati della polizza sintetici, quotazioni dei fondi reali.";
+  }
+}
+
+function staticDataPath(url) {
+  const parsed = new URL(url, window.location.href);
+  const path = parsed.pathname.replace(/\/+$/, "");
+  const asOf = parsed.searchParams.get("as_of");
+  const start = parsed.searchParams.get("start");
+  const range = parsed.searchParams.get("range");
+
+  if (path === "/policy/snapshots") {
+    return "policy/snapshots.json";
+  }
+  if (path === "/policy/analysis") {
+    return asOf
+      ? `policy/analysis/${encodeURIComponent(asOf)}.json`
+      : "policy/analysis/latest.json";
+  }
+  if (path === "/policy/fund-performance") {
+    return asOf
+      ? `policy/fund-performance/${encodeURIComponent(asOf)}.json`
+      : "policy/fund-performance.json";
+  }
+  if (path === "/policy/daily") {
+    if (!start) {
+      throw new Error("Data di partenza mancante.");
+    }
+    return `policy/daily/${encodeURIComponent(start)}.json`;
+  }
+  if (path === "/market/history") {
+    if (!range) {
+      throw new Error("Intervallo mancante.");
+    }
+    return `market/history/${encodeURIComponent(range)}.json`;
+  }
+  throw new Error(`Percorso non disponibile nella demo: ${path}`);
+}
+
 function fetchJSON(url) {
-  return fetch(url, { headers: { Accept: "application/json" } }).then(async (response) => {
+  const target = STATIC_MODE ? `${DATA_BASE}/${staticDataPath(url)}` : url;
+  return fetch(target, { headers: { Accept: "application/json" } }).then(async (response) => {
     if (response.ok) {
       return response.json();
     }
@@ -198,7 +258,7 @@ function populateStartDates(series, selected) {
   select.textContent = "";
 
   const premiums = state.analysis.snapshot.premiums;
-  const today = new Date();
+  const today = state.referenceDate ? parseDate(state.referenceDate) : new Date();
   const candidates = [
     {
       value: selected,
@@ -209,11 +269,11 @@ function populateStartDates(series, selected) {
       label: `Dal primo premio (${DATE.format(parseDate(premiums[0].paid_on))})`,
     },
     {
-      value: shiftDate(today, -365).toISOString().slice(0, 10),
+      value: isoDate(shiftDate(today, -365)),
       label: "Ultimi 12 mesi",
     },
     {
-      value: shiftDate(today, -90).toISOString().slice(0, 10),
+      value: isoDate(shiftDate(today, -90)),
       label: "Ultimi 3 mesi",
     },
   ];
@@ -238,6 +298,13 @@ function shiftDate(date, days) {
   const shifted = new Date(date.getTime());
   shifted.setDate(shifted.getDate() + days);
   return shifted;
+}
+
+function isoDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 function bindBasisToggle() {
@@ -408,15 +475,17 @@ function showError(error) {
   const notice = document.getElementById("notice");
   let message = error && error.message ? error.message : "Errore inatteso.";
   if (error && error.status === 404) {
-    message =
-      "Nessuno snapshot in archivio. Esegui `uv run assetlens policy compute` e ricarica la pagina.";
+    message = STATIC_MODE
+      ? "Dati non disponibili in questa demo statica."
+      : "Nessuno snapshot in archivio. Esegui `uv run assetlens policy compute` e ricarica la pagina.";
+  }
+  let suffix = "";
+  if (error && error.status && error.status !== 404 && !STATIC_MODE) {
+    suffix = " · verifica che `uv run assetlens api` sia in esecuzione su questa porta.";
   }
   notice.hidden = false;
   notice.className = "notice error";
-  notice.textContent =
-    error && error.status && error.status !== 404
-      ? `${message} · verifica che \`uv run assetlens api\` sia in esecuzione su questa porta.`
-      : message;
+  notice.textContent = `${message}${suffix}`;
 }
 
 function hideError() {
@@ -861,8 +930,9 @@ function renderFundPerformanceChart() {
 
   if (!report) {
     note.hidden = false;
-    note.textContent =
-      state.fundPerformanceError?.status === 404
+    note.textContent = STATIC_MODE
+      ? "Confronto non disponibile in questa demo statica."
+      : state.fundPerformanceError?.status === 404
         ? "Confronto non disponibile: riavvia `uv run assetlens api` e ricarica la pagina."
         : "Impossibile caricare il confronto dei fondi.";
     return;
