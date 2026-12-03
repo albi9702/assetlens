@@ -337,7 +337,7 @@ def link_project(project_id: str) -> None:
     repo_id = gh("api", f"repos/{REPO_SLUG}", "--jq", ".node_id").strip()
     mutation = (
         "mutation($project:ID!,$repo:ID!){"
-        "linkProjectV2ToRepository(input:{projectV2Id:$project,repositoryId:$repo})"
+        "linkProjectV2ToRepository(input:{projectId:$project,repositoryId:$repo})"
         "{repository{id}}}"
     )
     result = subprocess.run(
