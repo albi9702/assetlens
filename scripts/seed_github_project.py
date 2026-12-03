@@ -134,7 +134,7 @@ ISSUES = (
             "cannot reach the site. See `docs/hosting.md`."
         ),
         labels=("area: infrastructure", "area: dashboard", "area: documentation"),
-        status="In Progress",
+        status="Done",
     ),
     Issue(
         title="Enable GitHub Pages and deploy the first demo",
@@ -147,7 +147,7 @@ ISSUES = (
             "The expected URL is <https://albi9702.github.io/assetlens/>."
         ),
         labels=("area: infrastructure",),
-        status="Todo",
+        status="Done",
     ),
     Issue(
         title="Rotate the Neon database password",
